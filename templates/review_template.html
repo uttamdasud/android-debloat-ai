@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Android Debloat AI — Interactive Review Plan</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #273449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --safe: #22c55e;
+      --optional: #eab308;
+      --restrict: #a855f7;
+      --review: #f97316;
+      --danger: #ef4444;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --surface-alt: #f1f5f9;
+        --border: #cbd5e1;
+        --text: #0f172a;
+        --muted: #475569;
+        --accent: #0284c7;
+        --safe: #16a34a;
+        --optional: #ca8a04;
+        --restrict: #9333ea;
+        --review: #ea580c;
+        --danger: #dc2626;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 6rem;
+    }
+    .container { max-width: 1020px; margin: 0 auto; padding: 1.5rem 1rem; }
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    h1 { margin: 0 0 0.35rem; font-size: 1.5rem; }
+    .subtitle { color: var(--muted); font-size: 0.95rem; margin: 0; }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.75rem;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+    .meta-card { background: var(--surface-alt); border-radius: 8px; padding: 0.65rem 0.85rem; }
+    .meta-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .meta-value { font-weight: 600; font-size: 0.95rem; word-break: break-word; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .toolbar input[type="search"] {
+      flex: 1 1 240px;
+      padding: 0.55rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0.55rem 0.9rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+    .tab-btn {
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .tab-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      margin-bottom: 0.65rem;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.85rem;
+      align-items: start;
+    }
+    .item-card input[type="checkbox"] {
+      width: 1.15rem;
+      height: 1.15rem;
+      margin-top: 0.25rem;
+      cursor: pointer;
+      accent-color: var(--accent);
+    }
+    .item-header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+    .item-id { font-family: monospace; font-size: 0.82rem; background: var(--surface-alt); padding: 0.15rem 0.45rem; border-radius: 5px; }
+    .item-title { font-weight: 700; font-size: 1rem; }
+    .item-pkg { font-family: monospace; font-size: 0.85rem; color: var(--muted); }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .badge-SAFE_REMOVE { background: color-mix(in srgb, var(--safe) 20%, transparent); color: var(--safe); }
+    .badge-OPTIONAL_DISABLE { background: color-mix(in srgb, var(--optional) 20%, transparent); color: var(--optional); }
+    .badge-RESTRICT_BG { background: color-mix(in srgb, var(--restrict) 20%, transparent); color: var(--restrict); }
+    .badge-REVIEW_NEEDED { background: color-mix(in srgb, var(--review) 20%, transparent); color: var(--review); }
+    .badge-TWEAK { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--accent); }
+    .item-desc { margin: 0.35rem 0 0.2rem; font-size: 0.92rem; }
+    .item-impact { margin: 0; font-size: 0.84rem; color: var(--muted); }
+    .item-warning { margin: 0.35rem 0 0; font-size: 0.84rem; color: var(--danger); font-weight: 600; }
+
+    .sticky-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 0.8rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      z-index: 20;
+    }
+    .summary-text { font-size: 0.9rem; font-weight: 600; }
+    .footer-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+    .toast { font-size: 0.85rem; color: var(--safe); font-weight: 600; }
+    .empty-state {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Android Debloat AI — Review Plan</h1>
+      <p class="subtitle">Nothing on your phone has changed yet. Review every item carefully, select what you want, and export or copy your approval payload.</p>
+      <div class="meta-grid" id="device-meta"></div>
+    </header>
+
+    <div class="toolbar">
+      <input type="search" id="search-box" placeholder="Filter by app title, package ID, or description..." />
+      <button class="btn" id="btn-select-safe">Select Recommended Safe</button>
+      <button class="btn" id="btn-clear-all">Clear All</button>
+    </div>
+
+    <div class="tabs" id="tier-tabs"></div>
+    <main id="items-container"></main>
+  </div>
+
+  <footer class="sticky-footer">
+    <div class="summary-text" id="selection-summary">0 items selected</div>
+    <div class="footer-actions">
+      <label style="font-size:0.85rem;color:var(--muted);">
+        If uninstall refused:
+        <select id="refusal-mode" class="btn" style="padding:0.35rem 0.5rem;">
+          <option value="disable">Disable only</option>
+          <option value="restrict">Disable, or restrict background</option>
+          <option value="skip">Leave untouched</option>
+        </select>
+      </label>
+      <button class="btn" id="btn-copy-code">Copy Approval Summary</button>
+      <button class="btn btn-primary" id="btn-download-json">Download approved_plan.json</button>
+      <span class="toast" id="toast-msg"></span>
+    </div>
+  </footer>
+
+  <script>
+    const REVIEW_DATA = __REVIEW_DATA_JSON__;
+
+    const TIERS = [
+      { id: "ALL", label: "All Candidates" },
+      { id: "SAFE_REMOVE", label: "Safe Bloat & Ads" },
+      { id: "OPTIONAL_DISABLE", label: "Optional / Duplicates" },
+      { id: "RESTRICT_BG", label: "Restrict Background" },
+      { id: "TWEAK", label: "System Tweaks" },
+      { id: "REVIEW_NEEDED", label: "Needs Review" }
+    ];
+
+    const state = {
+      activeTier: "ALL",
+      search: "",
+      selected: new Set(
+        (REVIEW_DATA.items || []).filter(i => i.preselected).map(i => i.id)
+      )
+    };
+
+    function renderMeta() {
+      const meta = REVIEW_DATA.device || {};
+      const fields = [
+        ["Device", [meta.brand, meta.model].filter(Boolean).join(" ") || "Offline Dump"],
+        ["Android / SDK", meta.android_release ? `Android ${meta.android_release} (SDK ${meta.sdk || "?"})` : "N/A"],
+        ["Total Packages", String(meta.total_packages ?? "-")],
+        ["Protected Core", String(REVIEW_DATA.stats?.critical_locked ?? 0)]
+      ];
+      const root = document.getElementById("device-meta");
+      root.replaceChildren();
+      for (const [label, val] of fields) {
+        const card = document.createElement("div");
+        card.className = "meta-card";
+        const l = document.createElement("div");
+        l.className = "meta-label";
+        l.textContent = label;
+        const v = document.createElement("div");
+        v.className = "meta-value";
+        v.textContent = val;
+        card.append(l, v);
+        root.appendChild(card);
+      }
+    }
+
+    function renderTabs() {
+      const items = REVIEW_DATA.items || [];
+      const root = document.getElementById("tier-tabs");
+      root.replaceChildren();
+      for (const tier of TIERS) {
+        const count = tier.id === "ALL" ? items.length : items.filter(i => i.tier === tier.id).length;
+        const btn = document.createElement("button");
+        btn.className = `tab-btn ${state.activeTier === tier.id ? "active" : ""}`;
+        btn.textContent = `${tier.label} (${count})`;
+        btn.onclick = () => {
+          state.activeTier = tier.id;
+          renderTabs();
+          renderItems();
+        };
+        root.appendChild(btn);
+      }
+    }
+
+    function filteredItems() {
+      const q = state.search.trim().toLowerCase();
+      return (REVIEW_DATA.items || []).filter(item => {
+        if (state.activeTier !== "ALL" && item.tier !== state.activeTier) return false;
+        if (!q) return true;
+        return [item.id, item.title, item.package, item.description, item.category]
+          .filter(Boolean)
+          .some(v => String(v).toLowerCase().includes(q));
+      });
+    }
+
+    function renderItems() {
+      const root = document.getElementById("items-container");
+      root.replaceChildren();
+      const visible = filteredItems();
+      if (visible.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "No matching items in this filter.";
+        root.appendChild(empty);
+        updateSummary();
+        return;
+      }
+
+      for (const item of visible) {
+        const card = document.createElement("label");
+        card.className = "item-card";
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = state.selected.has(item.id);
+        cb.onchange = () => {
+          if (cb.checked) state.selected.add(item.id);
+          else state.selected.delete(item.id);
+          updateSummary();
+        };
+
+        const body = document.createElement("div");
+        const header = document.createElement("div");
+        header.className = "item-header";
+
+        const idEl = document.createElement("span");
+        idEl.className = "item-id";
+        idEl.textContent = item.id;
+
+        const titleEl = document.createElement("span");
+        titleEl.className = "item-title";
+        titleEl.textContent = item.title;
+
+        const badge = document.createElement("span");
+        badge.className = `badge badge-${item.tier}`;
+        badge.textContent = `${item.tier} · ${item.action}`;
+
+        const pkgEl = document.createElement("span");
+        pkgEl.className = "item-pkg";
+        pkgEl.textContent = item.package || item.key || "";
+
+        header.append(idEl, titleEl, badge, pkgEl);
+        body.appendChild(header);
+
+        if (item.description) {
+          const desc = document.createElement("p");
+          desc.className = "item-desc";
+          desc.textContent = item.description;
+          body.appendChild(desc);
+        }
+        if (item.impact) {
+          const imp = document.createElement("p");
+          imp.className = "item-impact";
+          imp.textContent = `Impact: ${item.impact}`;
+          body.appendChild(imp);
+        }
+        if (item.warning) {
+          const warn = document.createElement("p");
+          warn.className = "item-warning";
+          warn.textContent = `Caution: ${item.warning}`;
+          body.appendChild(warn);
+        }
+
+        card.append(cb, body);
+        root.appendChild(card);
+      }
+      updateSummary();
+    }
+
+    function buildApprovedPlan() {
+      const selectedItems = (REVIEW_DATA.items || []).filter(i => state.selected.has(i.id));
+      return {
+        schema_version: 1,
+        session_id: REVIEW_DATA.session_id || null,
+        refusal_fallback: document.getElementById("refusal-mode").value,
+        approved_ids: selectedItems.map(i => i.id),
+        actions: selectedItems.map(i => ({
+          id: i.id,
+          tier: i.tier,
+          action: i.action,
+          package: i.package || null,
+          namespace: i.namespace || null,
+          key: i.key || null,
+          target_value: i.target_value || null
+        }))
+      };
+    }
+
+    function updateSummary() {
+      document.getElementById("selection-summary").textContent = `${state.selected.size} item(s) selected`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast-msg");
+      el.textContent = msg;
+      setTimeout(() => { if (el.textContent === msg) el.textContent = ""; }, 3000);
+    }
+
+    document.getElementById("search-box").addEventListener("input", e => {
+      state.search = e.target.value;
+      renderItems();
+    });
+
+    document.getElementById("btn-select-safe").onclick = () => {
+      for (const item of REVIEW_DATA.items || []) {
+        if (item.tier === "SAFE_REMOVE") state.selected.add(item.id);
+      }
+      renderItems();
+    };
+
+    document.getElementById("btn-clear-all").onclick = () => {
+      state.selected.clear();
+      renderItems();
+    };
+
+    document.getElementById("btn-copy-code").onclick = async () => {
+      const plan = buildApprovedPlan();
+      const text = `Approved IDs: ${plan.approved_ids.join(", ") || "None"} | Fallback: ${plan.refusal_fallback}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Approval summary copied!");
+      } catch {
+        prompt("Copy your approval summary:", text);
+      }
+    };
+
+    document.getElementById("btn-download-json").onclick = () => {
+      const plan = buildApprovedPlan();
+      const blob = new Blob([JSON.stringify(plan, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "approved_plan.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Downloaded approved_plan.json");
+    };
+
+    renderMeta();
+    renderTabs();
+    renderItems();
+  </script>
+</body>
+</html>

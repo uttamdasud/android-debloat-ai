@@ -1,0 +1,15 @@
+---
+description: Safe, reversible Android bloatware cleanup rules over ADB for user 0
+globs:
+alwaysApply: true
+---
+
+# Android Debloat AI — Cursor Rule
+
+Follow `AGENTS.md` and `docs/WORKFLOW_SPEC.md` for all Android ADB tasks in this repository:
+
+- Read-only first (`preflight`, `snapshot`, `analyze`, `build-review`) before any device mutation.
+- Never run `su`, `fastboot`, `rm`, or system partition edits; operate strictly on `--user 0`.
+- Always create `restore.ps1` and `restore.sh` before modifying packages or settings.
+- Protect core Android, telephony, keyguard/biometrics, GMS, active defaults, Xiaomi Find Device / Security Center, Samsung Knox core, and `neededBy`/`dependencies` packages.
+- Prefer `python scripts/debloat_toolkit.py` (with `--dry-run` before `--execute`) and pause for explicit user confirmation at Phase 3.

@@ -1,0 +1,50 @@
+name: Device Compatibility Report
+description: Share how the cleanup workflow behaved on your Android device so rules and OEM notes improve for everyone.
+title: "[Device]: <Brand Model> (Android <Version>)"
+labels: ["device-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for sharing your test results! Please avoid including your device serial number, IMEI, or private personal accounts.
+  - type: input
+    id: device_model
+    attributes:
+      label: Brand & Model
+      placeholder: e.g., Pixel 8, Galaxy S24, Redmi Note 13, Nothing Phone (2)
+    validations:
+      required: true
+  - type: input
+    id: os_version
+    attributes:
+      label: Android Version & OEM Skin
+      placeholder: e.g., Android 15 / One UI 7, Android 14 / HyperOS 2
+    validations:
+      required: true
+  - type: dropdown
+    id: ai_used
+    attributes:
+      label: AI Assistant / Mode Used
+      options:
+        - Antigravity
+        - Claude Code
+        - Codex CLI / OpenCode
+        - Cursor / GitHub Copilot
+        - Web Chat (ChatGPT / Claude / Gemini)
+        - Python Toolkit CLI Only
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary of Results
+      description: How many packages were removed, disabled, or background-restricted? Did anything refuse or re-enable on reboot?
+    validations:
+      required: true
+  - type: textarea
+    id: safety_notes
+    attributes:
+      label: Packages Requiring Caution or New Rules
+      description: Optional — list exact package names that caused side effects or deserve a safer classification.
+    validations:
+      required: false

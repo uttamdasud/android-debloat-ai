@@ -1,0 +1,437 @@
+{
+  "schema_version": 1,
+  "description": "Original conservative Android package safety heuristics for user-0 ADB workflows.",
+  "critical_rules": [
+    {
+      "id": "crit_android_core",
+      "match_type": "exact",
+      "patterns": [
+        "android",
+        "com.android.systemui",
+        "com.android.settings",
+        "com.android.shell",
+        "com.android.keyguard",
+        "com.android.phone",
+        "com.android.server.telecom",
+        "com.android.providers.telephony",
+        "com.android.providers.contacts",
+        "com.android.providers.calendar",
+        "com.android.providers.media",
+        "com.android.providers.media.module",
+        "com.android.providers.downloads",
+        "com.android.providers.settings",
+        "com.android.externalstorage",
+        "com.android.documentsui",
+        "com.google.android.documentsui",
+        "com.android.packageinstaller",
+        "com.google.android.packageinstaller",
+        "com.android.permissioncontroller",
+        "com.google.android.permissioncontroller",
+        "com.android.webview",
+        "com.google.android.webview",
+        "com.android.captiveportallogin",
+        "com.google.android.captiveportallogin",
+        "com.android.cellbroadcastreceiver",
+        "com.google.android.cellbroadcastreceiver",
+        "com.android.stk",
+        "com.android.inputdevices",
+        "com.android.bluetooth",
+        "com.android.nfc",
+        "com.android.se",
+        "com.android.networkstack",
+        "com.google.android.networkstack",
+        "com.android.wifi.resources",
+        "com.google.android.gms",
+        "com.google.android.gsf",
+        "com.android.vending",
+        "com.google.android.ext.services",
+        "com.google.android.ext.shared"
+      ],
+      "reason": "Core Android OS, telephony, permissions, WebView, or Google Play infrastructure"
+    },
+    {
+      "id": "crit_oem_security",
+      "match_type": "exact",
+      "patterns": [
+        "com.miui.securitycenter",
+        "com.miui.securitycore",
+        "com.xiaomi.finddevice",
+        "com.xiaomi.account",
+        "com.miui.guardprovider",
+        "com.oplus.battery",
+        "com.coloros.athena",
+        "com.oplus.safecenter",
+        "com.coloros.safecenter",
+        "com.samsung.android.lool",
+        "com.samsung.android.knox.containercore",
+        "com.samsung.android.knox.attestation",
+        "com.samsung.android.biometrics.app.setting",
+        "com.samsung.android.authfw",
+        "com.samsung.android.spayfw",
+        "com.motorola.actions",
+        "com.nothing.glyph"
+      ],
+      "reason": "OEM security, Find Device, Knox/biometrics, or core hardware framework"
+    },
+    {
+      "id": "crit_prefixes",
+      "match_type": "prefix",
+      "patterns": [
+        "com.android.internal.",
+        "com.android.server.",
+        "com.qualcomm.",
+        "com.qti.",
+        "com.mediatek.ims",
+        "com.mediatek.telephony",
+        "com.samsung.android.knox.",
+        "com.sec.ims",
+        "org.codeaurora.ims"
+      ],
+      "reason": "Hardware HAL, IMS/RIL telephony, or Knox enterprise core prefix"
+    },
+    {
+      "id": "crit_keywords",
+      "match_type": "regex",
+      "patterns": [
+        "(?i)(systemui|keyguard|biometric|fingerprint|faceunlock|gatekeeper|keystore|telephony|carrierconfig|emergency|sos)",
+        "(?i)(authenticator|twofactor|2fa|keepass|bitwarden|1password|lastpass)",
+        "(?i)(upi|bhim|gpay|phonepe|paytm|netbanking|mobilebank|hdfc|icici|sbi\\.|axis\\.|chase|wellsfargo|revolut|wise)"
+      ],
+      "reason": "Security, lockscreen, telephony, 2FA, or banking safety protection"
+    }
+  ],
+  "package_rules": [
+    {
+      "pattern": "com.glance.internet",
+      "match_type": "exact",
+      "tier": "SAFE_REMOVE",
+      "category": "lockscreen_feed",
+      "action": "uninstall",
+      "preselected": true,
+      "title": "Glance Lock-Screen Feed",
+      "description": "Displays promoted news, wallpapers, and ad cards on the lock screen.",
+      "impact": "Lock screen stops showing rotating Glance stories; standard lock screen and clock work normally."
+    },
+    {
+      "pattern": "com.glance.lockscreenM",
+      "match_type": "exact",
+      "tier": "SAFE_REMOVE",
+      "category": "lockscreen_feed",
+      "action": "uninstall",
+      "preselected": true,
+      "title": "Glance Lock Screen Magazine",
+      "description": "Companion service that fetches rotating lock-screen stories and ads.",
+      "impact": "Disables Glance lock-screen content updates."
+    },
+    {
+      "pattern": "com.miui.android.fashiongallery",
+      "match_type": "exact",
+      "tier": "SAFE_REMOVE",
+      "category": "lockscreen_feed",
+      "action": "uninstall",
+      "preselected": true,
+      "title": "Xiaomi Wallpaper Carousel",
+      "description": "Fetches sponsored lock-screen wallpapers and story links on MIUI/HyperOS.",
+      "impact": "Stops automatic lock-screen carousel ads; static wallpapers remain unaffected."
+    },
+    {
+      "pattern": "com.heytap.pictorial",
+      "match_type": "exact",
+      "tier": "SAFE_REMOVE",
+      "category": "lockscreen_feed",
+      "action": "disable",
+      "preselected": true,
+      "title": "OPPO/realme Lock Screen Magazine",
+      "description": "Provides lock-screen magazine stories on ColorOS/realme UI.",
+      "impact": "Stops lock-screen magazine feeds; also disable in Lock Screen settings if the OS re-enables it."
+    },
+    {
+      "pattern": "com.vivo.magazine",
+      "match_type": "exact",
+      "tier": "SAFE_REMOVE",
+      "category": "lockscreen_feed",
+      "action": "disable",
+      "preselected": true,
+      "title": "vivo Lock-Screen Poster / Magazine",
+      "description": "Displays rotating lock-screen posters and promoted content on Funtouch OS.",
+      "impact": "Static lock-screen wallpapers continue working normally."
+    },
+    {
+      "pattern": "com.miui.msa.global",
+      "match_type": "exact",
+      "tier": "SAFE_REMOVE",
+      "category": "ad_telemetry",
+      "action": "uninstall",
+      "preselected": true,
+      "title": "MIUI System Ads (MSA)",
+      "description": "Primary ad-serving daemon used inside MIUI/HyperOS built-in apps.",
+      "impact": "Eliminates system-level Xiaomi ad fetching; no core OS feature depends on it."
+    },
+    {
+      "pattern": "com.miui.analytics",
+      "match_type": "exact",
+      "tier": "SAFE_REMOVE",
+      "category": "ad_telemetry",
+      "action": "uninstall",
+      "preselected": true,
+      "title": "MIUI Analytics Daemon",
+      "description": "Collects device usage telemetry and ad interaction metrics.",
+      "impact": "Stops MIUI telemetry uploads without affecting phone stability."
+    },
+    {
+      "pattern": "com.mi.globalminusscreen",
+      "match_type": "exact",
+      "tier": "SAFE_REMOVE",
+      "category": "ad_telemetry",
+      "action": "uninstall",
+      "preselected": true,
+      "title": "Xiaomi App Vault (-1 Screen)",
+      "description": "Left-of-home-screen widget feed containing news cards and promotions.",
+      "impact": "Removes App Vault feed; Google Discover or clean home pages still work."
+    },
+    {
+      "pattern": "com.opos.ads",
+      "match_type": "exact",
+      "tier": "SAFE_REMOVE",
+      "category": "ad_telemetry",
+      "action": "uninstall",
+      "preselected": true,
+      "title": "OPPO / HeyTap Ad Service",
+      "description": "Background ad service powering ads in built-in ColorOS/realme utilities.",
+      "impact": "Reduces in-OS ad promotions; no core functionality is lost."
+    },
+    {
+      "pattern": "com.facebook.system",
+      "match_type": "exact",
+      "tier": "SAFE_REMOVE",
+      "category": "partner_bloat",
+      "action": "uninstall",
+      "preselected": true,
+      "title": "Meta App Installer",
+      "description": "Preloaded system stub that silently downloads and updates Meta apps.",
+      "impact": "Facebook/Instagram/WhatsApp updates come solely through Google Play Store instead."
+    },
+    {
+      "pattern": "com.facebook.appmanager",
+      "match_type": "exact",
+      "tier": "SAFE_REMOVE",
+      "category": "partner_bloat",
+      "action": "uninstall",
+      "preselected": true,
+      "title": "Meta App Manager",
+      "description": "Background updater service paired with Meta App Installer.",
+      "impact": "Does not break Meta apps installed from Play Store."
+    },
+    {
+      "pattern": "com.facebook.services",
+      "match_type": "exact",
+      "tier": "SAFE_REMOVE",
+      "category": "partner_bloat",
+      "action": "uninstall",
+      "preselected": true,
+      "title": "Meta Services",
+      "description": "Background push/update helper for preinstalled Meta packages.",
+      "impact": "Safe to remove; Play Store apps manage their own services."
+    },
+    {
+      "pattern": "^com\\.(aura\\.oobe|ironsrc\\.aura|dti)\\.",
+      "match_type": "regex",
+      "tier": "SAFE_REMOVE",
+      "category": "partner_bloat",
+      "action": "uninstall",
+      "preselected": true,
+      "title": "Partner App Recommendation Installer",
+      "description": "Carrier or OEM promotional installer (AppCloud/Digital Turbine/IronSource) that suggests sponsored apps.",
+      "impact": "Stops post-setup sponsored app install prompts."
+    },
+    {
+      "pattern": "com.xiaomi.mipicks",
+      "match_type": "exact",
+      "tier": "OPTIONAL_DISABLE",
+      "category": "oem_store",
+      "action": "disable",
+      "preselected": false,
+      "requires_play_store": true,
+      "title": "Xiaomi GetApps Store",
+      "description": "Secondary Xiaomi app marketplace that often pushes promotional app alerts.",
+      "impact": "You rely on Google Play Store for app updates; some Xiaomi system apps update via System Apps Updater instead."
+    },
+    {
+      "pattern": "com.heytap.market",
+      "match_type": "exact",
+      "tier": "OPTIONAL_DISABLE",
+      "category": "oem_store",
+      "action": "disable",
+      "preselected": false,
+      "requires_play_store": true,
+      "title": "HeyTap App Market",
+      "description": "Secondary app store on OPPO/realme devices.",
+      "impact": "Updates rely on Google Play Store; built-in theme/system updates may be skipped until re-enabled."
+    },
+    {
+      "pattern": "com.vivo.appstore",
+      "match_type": "exact",
+      "tier": "OPTIONAL_DISABLE",
+      "category": "oem_store",
+      "action": "disable",
+      "preselected": false,
+      "requires_play_store": true,
+      "title": "vivo App Store",
+      "description": "Preloaded vivo app storefront.",
+      "impact": "Use Google Play Store instead; note some vivo ROMs refuse uninstall and require disable or restriction."
+    },
+    {
+      "pattern": "com.sec.android.app.samsungapps",
+      "match_type": "exact",
+      "tier": "OPTIONAL_DISABLE",
+      "category": "oem_store",
+      "action": "disable",
+      "preselected": false,
+      "requires_play_store": true,
+      "soft_dependents": [
+        "com.samsung.android.spay",
+        "com.samsung.android.samsungpass",
+        "com.samsung.android.goodlock"
+      ],
+      "title": "Samsung Galaxy Store",
+      "description": "Samsung's secondary app store for One UI exclusives and Good Lock.",
+      "impact": "Samsung Wallet/Pay, Samsung Pass, and Good Lock modules rely on Galaxy Store for updates; mute notifications instead if you use them."
+    },
+    {
+      "pattern": "com.xiaomi.joyose",
+      "match_type": "exact",
+      "tier": "OPTIONAL_DISABLE",
+      "category": "oem_utility",
+      "action": "disable",
+      "preselected": false,
+      "title": "Xiaomi Joyose",
+      "description": "Handles Xiaomi cloud sync, analytics, and game FPS/thermal profile tuning.",
+      "impact": "Disabling may alter Game Turbo thermal throttling behavior or break Xiaomi cloud fitness sync."
+    },
+    {
+      "pattern": "com.mi.globalbrowser",
+      "match_type": "exact",
+      "tier": "OPTIONAL_DISABLE",
+      "category": "oem_duplicate",
+      "action": "uninstall",
+      "preselected": false,
+      "title": "Mi Browser",
+      "description": "Preinstalled Xiaomi web browser with news feed notifications.",
+      "impact": "Make sure another browser (Chrome, Firefox, Brave) is installed before removing."
+    },
+    {
+      "pattern": "com.heytap.browser",
+      "match_type": "exact",
+      "tier": "OPTIONAL_DISABLE",
+      "category": "oem_duplicate",
+      "action": "disable",
+      "preselected": false,
+      "title": "HeyTap / OPPO Internet Browser",
+      "description": "Preinstalled vendor web browser.",
+      "impact": "Ensure an alternate browser is available before disabling."
+    },
+    {
+      "pattern": "com.vivo.browser",
+      "match_type": "exact",
+      "tier": "OPTIONAL_DISABLE",
+      "category": "oem_duplicate",
+      "action": "disable",
+      "preselected": false,
+      "title": "vivo Browser",
+      "description": "Preinstalled vivo browser with news and push cards.",
+      "impact": "Keep another browser installed (Chrome/Firefox)."
+    },
+    {
+      "pattern": "com.sec.android.app.sbrowser",
+      "match_type": "exact",
+      "tier": "OPTIONAL_DISABLE",
+      "category": "oem_duplicate",
+      "action": "uninstall",
+      "preselected": false,
+      "title": "Samsung Internet Browser",
+      "description": "Preinstalled Samsung web browser.",
+      "impact": "Optional—many users prefer keeping it; remove only if using another browser exclusively."
+    },
+    {
+      "pattern": "com.miui.player",
+      "match_type": "exact",
+      "tier": "OPTIONAL_DISABLE",
+      "category": "oem_duplicate",
+      "action": "uninstall",
+      "preselected": false,
+      "title": "Mi Music",
+      "description": "Preinstalled music player with online streaming ads.",
+      "impact": "Local audio files will need VLC, YouTube Music, or another audio app."
+    },
+    {
+      "pattern": "com.miui.videoplayer",
+      "match_type": "exact",
+      "tier": "OPTIONAL_DISABLE",
+      "category": "oem_duplicate",
+      "action": "uninstall",
+      "preselected": false,
+      "title": "Mi Video",
+      "description": "Preinstalled video player featuring online feed cards.",
+      "impact": "Gallery still plays local videos, or install VLC/MX Player."
+    },
+    {
+      "pattern": "com.samsung.android.bixby.agent",
+      "match_type": "exact",
+      "tier": "OPTIONAL_DISABLE",
+      "category": "oem_assistant",
+      "action": "disable",
+      "preselected": false,
+      "title": "Samsung Bixby Voice",
+      "description": "Samsung's voice assistant agent.",
+      "impact": "Side-key press mapped to Bixby will stop triggering Bixby Voice; remap side button to Power Menu."
+    },
+    {
+      "pattern": "com.samsung.android.visionintelligence",
+      "match_type": "exact",
+      "tier": "OPTIONAL_DISABLE",
+      "category": "oem_assistant",
+      "action": "disable",
+      "preselected": false,
+      "title": "Bixby Vision",
+      "description": "Visual search overlay inside Samsung Camera and Gallery.",
+      "impact": "Removes the Bixby Vision button from Camera/Gallery; Google Lens remains unaffected."
+    },
+    {
+      "pattern": "com.oplus.games",
+      "match_type": "exact",
+      "tier": "OPTIONAL_DISABLE",
+      "category": "oem_utility",
+      "action": "disable",
+      "preselected": false,
+      "title": "OPPO / OnePlus Games Hub",
+      "description": "Game launcher overlay and promotional game catalog.",
+      "impact": "Games launch normally from the home screen without the overlay menu."
+    }
+  ],
+  "restrict_bg_keywords": [
+    "(?i)(amazon|flipkart|myntra|meesho|nykaa|ajio|shein|temu|aliexpress|ebay)",
+    "(?i)(zomato|swiggy|ubereats|doordash|deliveroo|blinkit|zepto|instacart)",
+    "(?i)(makemytrip|goibibo|booking\\.com|airbnb|expedia|uber|olacabs|lyft)",
+    "(?i)(dailyhunt|inshorts|sharechat|moj|josh|tiktok|netflix|hotstar|primevideo|spotify)"
+  ],
+  "system_tweaks": [
+    {
+      "id": "T1",
+      "title": "Disable Always-On Background Wi-Fi Scanning",
+      "namespace": "global",
+      "key": "wifi_scan_always_enabled",
+      "target_value": "0",
+      "description": "Stops apps and location services from scanning Wi-Fi networks when Wi-Fi is toggled off.",
+      "impact": "Slight battery savings; indoor location accuracy with Wi-Fi off may be slightly coarser."
+    },
+    {
+      "id": "T2",
+      "title": "Disable Always-On Background Bluetooth Scanning",
+      "namespace": "global",
+      "key": "ble_scan_always_enabled",
+      "target_value": "0",
+      "description": "Stops continuous Bluetooth Low Energy background scanning when Bluetooth is turned off.",
+      "impact": "Reduces idle battery drain; nearby-device quick-pair scanning only runs while Bluetooth is on."
+    }
+  ]
+}

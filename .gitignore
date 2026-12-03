@@ -1,0 +1,29 @@
+# Device session outputs (contain personal app lists and serial numbers — never commit!)
+sessions/
+output/
+reviews/
+*.local.*
+packages_dump*.txt
+approved_plan.json
+review.html
+review.md
+report.md
+restore.sh
+restore.ps1
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
